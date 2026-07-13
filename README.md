@@ -1,74 +1,66 @@
-# ExpectativaMensalPolo
+# BCB Market Expectations Dashboard
 
-Este projeto é uma aplicação WPF em C# que exibe a série histórica da expectativa do mercado mensal fornecida pelo Banco Central do Brasil. A aplicação permite aos usuários selecionar diferentes indicadores econômicos (IPCA, IGP-M, e Selic) e o período de dados a ser exibido. Os dados são consultados através de uma API pública do Banco Central e apresentados em um DataGrid. A aplicação também oferece a funcionalidade de exportar os dados exibidos para um arquivo CSV e exibir um gráfico linear das médias diárias.
+Aplicação desktop pessoal em C#/.NET e WPF para consultar e visualizar expectativas do mercado publicadas pelo Banco Central do Brasil.
 
-## Estrutura do Projeto
-
-```
-ExpectativaMensalPolo/
-├── Helpers/
-│   ├── NotifyPropertyChanged.cs
-│   ├── RelayCommand.cs
-├── Models/
-│   ├── Expectativa.cs
-│   ├── Indicadores.cs
-├── Services/
-│   ├── ApiService.cs
-├── ViewModels/
-│   ├── MainViewModel.cs
-├── Views/
-│   ├── MainWindow.xaml
-│   ├── MainWindow.xaml.cs
-├── App.xaml
-├── App.xaml.cs
-├── ExpectativaMensalPolo.csproj
-└── README.md
-```
-
-### Pastas e Arquivos
-
-- **Helpers/**: Contém classes auxiliares para implementar o padrão MVVM.
-  - `NotifyPropertyChanged.cs`: Implementa a interface `INotifyPropertyChanged` para notificar a UI sobre mudanças nas propriedades.
-  - `RelayCommand.cs`: Implementa a interface `ICommand` para comandos no MVVM.
-
-- **Models/**: Contém as classes de modelo que representam os dados.
-  - `Expectativa.cs`: Representa os dados de expectativa do mercado.
-  - `Indicadores.cs`: Representa os indicadores econômicos disponíveis.
-
-- **Services/**: Contém serviços para acessar a API do Banco Central.
-  - `ApiService.cs`: Serviço responsável por fazer chamadas assíncronas à API.
-
-- **ViewModels/**: Contém a ViewModel principal.
-  - `MainViewModel.cs`: Gerencia a lógica da aplicação e a interação entre os modelos e as views.
-
-- **Views/**: Contém as views (interfaces de usuário) da aplicação.
-  - `MainWindow.xaml`: Define a interface de usuário principal.
-  - `MainWindow.xaml.cs`: Codigo do `MainWindow.xaml`.
-
-- **App.xaml**: Define a aplicação WPF.
-- **App.xaml.cs**: Codigo do `App.xaml`.
+> Este é um projeto pessoal criado exclusivamente com dados públicos. Não é um produto da Polo Capital e não contém código-fonte, dados ou propriedade intelectual da empresa.
 
 ## Funcionalidades
 
-- **Seleção de Indicadores**: Permite selecionar entre IPCA, IGP-M e Selic.
-- **Seleção de Período**: Permite definir a data de início e fim para a consulta dos dados.
-- **Exibição de Dados**: Mostra os dados consultados em um DataGrid.
-- **Exibição de Gráfico**: Exibe um gráfico linear das médias diárias das expectativas.
-- **Exportação para CSV**: Exporta os dados exibidos para um arquivo CSV.
+- consulta assíncrona à API pública do Banco Central do Brasil;
+- seleção dos indicadores IPCA, IGP-M e Selic;
+- filtro por data inicial e final;
+- exibição dos resultados em `DataGrid`;
+- gráfico das médias diárias com OxyPlot;
+- exportação dos dados consultados para CSV.
+
+## Arquitetura
+
+O projeto utiliza o padrão MVVM para separar interface, estado e acesso a dados.
+
+```text
+ExpectativaMensalPolo/
+├── Helpers/       INotifyPropertyChanged and commands
+├── Models/        Domain models
+├── Services/      Central Bank API integration
+├── ViewModels/    Presentation logic and state
+├── Views/         WPF views
+├── App.xaml
+└── ExpectativaMensalPolo.csproj
+```
+
+## Tecnologias
+
+- C#
+- .NET 8
+- WPF
+- MVVM
+- REST APIs
+- Newtonsoft.Json
+- OxyPlot.Wpf
 
 ## Requisitos
 
-- .NET 6 ou mais recente
-- Visual Studio 2019 ou mais recente
+- Windows
+- .NET 8 SDK
+- Visual Studio 2022 ou outro ambiente compatível com projetos WPF em .NET 8
 
-## Dependências
+## Executando localmente
 
-- OxyPlot.Wpf: Para exibição de gráficos.
-  - Para instalar, use o comando do NuGet:
-    ```sh
-    Install-Package OxyPlot.Wpf
-    ```
+```bash
+git clone https://github.com/Knust06/ExpectativasMensaisPolo.git
+cd ExpectativasMensaisPolo
+dotnet restore
+dotnet run --project ExpectativaMensalPolo/ExpectativaMensalPolo.csproj
+```
+
+## Fonte dos dados
+
+Os dados são obtidos de endpoints públicos de Expectativas do Mercado disponibilizados pelo Banco Central do Brasil. Nenhum dado privado ou corporativo é utilizado.
+
+## Status
+
+Projeto pessoal de portfólio e aprendizado. A disponibilidade e o formato dos dados dependem da API pública consumida pela aplicação.
 
 ## Autor
 
-- [Lucas Knust](https://github.com/Knust06)
+[Lucas Knust](https://www.linkedin.com/in/lucas-knust/)
