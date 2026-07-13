@@ -1,66 +1,63 @@
 # BCB Market Expectations Dashboard
 
-Aplicação desktop pessoal em C#/.NET e WPF para consultar e visualizar expectativas do mercado publicadas pelo Banco Central do Brasil.
+A personal Windows desktop application built with C#/.NET 8 and WPF to query and visualize market expectations published by the Central Bank of Brazil (BCB).
 
-> Este é um projeto pessoal criado exclusivamente com dados públicos. Não é um produto da Polo Capital e não contém código-fonte, dados ou propriedade intelectual da empresa.
+> This is a personal project that uses only public BCB data. It is not an official Polo Capital product and contains no internal company code, data, or intellectual property.
 
-## Funcionalidades
+## Features
 
-- consulta assíncrona à API pública do Banco Central do Brasil;
-- seleção dos indicadores IPCA, IGP-M e Selic;
-- filtro por data inicial e final;
-- exibição dos resultados em `DataGrid`;
-- gráfico das médias diárias com OxyPlot;
-- exportação dos dados consultados para CSV.
+- Asynchronous queries to the public BCB REST API.
+- IPCA, IGP-M, and Selic indicator selection.
+- Start and end date filters.
+- Detailed results displayed in a WPF `DataGrid`.
+- Daily average charts rendered with OxyPlot.
+- Export of the current query results to CSV.
 
-## Arquitetura
+## Technical overview
 
-O projeto utiliza o padrão MVVM para separar interface, estado e acesso a dados.
+The application follows MVVM to separate the WPF interface from presentation state and data access:
 
-```text
-ExpectativaMensalPolo/
-├── Helpers/       INotifyPropertyChanged and commands
-├── Models/        Domain models
-├── Services/      Central Bank API integration
-├── ViewModels/    Presentation logic and state
-├── Views/         WPF views
-├── App.xaml
-└── ExpectativaMensalPolo.csproj
-```
+- `Views` defines the window, filters, grid, chart, and commands.
+- `ViewModels` coordinates asynchronous searches, chart updates, and CSV export.
+- `Services` queries the public BCB OData service through `HttpClient`.
+- `Models` represents indicators and market-expectation records.
+- `Helpers` provides command and property-change infrastructure for WPF bindings.
 
-## Tecnologias
+The API integration uses the public BCB Expectations OData service and selects the monthly expectations or Selic resource according to the chosen indicator.
 
-- C#
-- .NET 8
-- WPF
-- MVVM
-- REST APIs
-- Newtonsoft.Json
-- OxyPlot.Wpf
+## Technologies
 
-## Requisitos
+- C# and `.NET 8` with the `net8.0-windows` target framework.
+- WPF with MVVM and asynchronous REST API calls.
+- OxyPlot.Wpf `2.1.2` for charts.
+- Newtonsoft.Json `13.0.3` for OData response deserialization.
+- ClosedXML `0.102.2` and System.Drawing.Common `8.0.6`, as declared by the project file.
 
-- Windows
-- .NET 8 SDK
-- Visual Studio 2022 ou outro ambiente compatível com projetos WPF em .NET 8
+## Requirements
 
-## Executando localmente
+- Windows.
+- .NET 8 SDK.
+- Visual Studio 2022 or another development environment compatible with .NET 8 WPF projects.
+- Internet access when querying the public BCB API.
+
+## Build and run
 
 ```bash
-git clone https://github.com/Knust06/ExpectativasMensaisPolo.git
-cd ExpectativasMensaisPolo
+git clone https://github.com/Knust06/bcb-market-expectations-wpf.git
+cd bcb-market-expectations-wpf
 dotnet restore
+dotnet build ExpectativaMensalPolo.sln
 dotnet run --project ExpectativaMensalPolo/ExpectativaMensalPolo.csproj
 ```
 
-## Fonte dos dados
+Use the indicator and date filters in the application, select **Buscar**, and optionally export the returned rows as a CSV file.
 
-Os dados são obtidos de endpoints públicos de Expectativas do Mercado disponibilizados pelo Banco Central do Brasil. Nenhum dado privado ou corporativo é utilizado.
+## Data and project scope
 
-## Status
+All displayed information comes from public market-expectation endpoints maintained by the Central Bank of Brazil. The application contains no private or corporate data. Availability and response formats remain dependent on the external BCB service.
 
-Projeto pessoal de portfólio e aprendizado. A disponibilidade e o formato dos dados dependem da API pública consumida pela aplicação.
+This repository is maintained as a personal portfolio and learning project. It does not represent professional source code produced for Polo Capital or any other employer; professional code is maintained in private Azure Repos.
 
-## Autor
+## Author
 
 [Lucas Knust](https://www.linkedin.com/in/lucas-knust/)
