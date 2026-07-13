@@ -1,74 +1,63 @@
-# ExpectativaMensalPolo
+# BCB Market Expectations Dashboard
 
-Este projeto é uma aplicação WPF em C# que exibe a série histórica da expectativa do mercado mensal fornecida pelo Banco Central do Brasil. A aplicação permite aos usuários selecionar diferentes indicadores econômicos (IPCA, IGP-M, e Selic) e o período de dados a ser exibido. Os dados são consultados através de uma API pública do Banco Central e apresentados em um DataGrid. A aplicação também oferece a funcionalidade de exportar os dados exibidos para um arquivo CSV e exibir um gráfico linear das médias diárias.
+A personal Windows desktop application built with C#/.NET 8 and WPF to query and visualize market expectations published by the Central Bank of Brazil (BCB).
 
-## Estrutura do Projeto
+> This is a personal project that uses only public BCB data. It is not an official Polo Capital product and contains no internal company code, data, or intellectual property.
 
+## Features
+
+- Asynchronous queries to the public BCB REST API.
+- IPCA, IGP-M, and Selic indicator selection.
+- Start and end date filters.
+- Detailed results displayed in a WPF `DataGrid`.
+- Daily average charts rendered with OxyPlot.
+- Export of the current query results to CSV.
+
+## Technical overview
+
+The application follows MVVM to separate the WPF interface from presentation state and data access:
+
+- `Views` defines the window, filters, grid, chart, and commands.
+- `ViewModels` coordinates asynchronous searches, chart updates, and CSV export.
+- `Services` queries the public BCB OData service through `HttpClient`.
+- `Models` represents indicators and market-expectation records.
+- `Helpers` provides command and property-change infrastructure for WPF bindings.
+
+The API integration uses the public BCB Expectations OData service and selects the monthly expectations or Selic resource according to the chosen indicator.
+
+## Technologies
+
+- C# and `.NET 8` with the `net8.0-windows` target framework.
+- WPF with MVVM and asynchronous REST API calls.
+- OxyPlot.Wpf `2.1.2` for charts.
+- Newtonsoft.Json `13.0.3` for OData response deserialization.
+- ClosedXML `0.102.2` and System.Drawing.Common `8.0.6`, as declared by the project file.
+
+## Requirements
+
+- Windows.
+- .NET 8 SDK.
+- Visual Studio 2022 or another development environment compatible with .NET 8 WPF projects.
+- Internet access when querying the public BCB API.
+
+## Build and run
+
+```bash
+git clone https://github.com/Knust06/bcb-market-expectations-wpf.git
+cd bcb-market-expectations-wpf
+dotnet restore
+dotnet build ExpectativaMensalPolo.sln
+dotnet run --project ExpectativaMensalPolo/ExpectativaMensalPolo.csproj
 ```
-ExpectativaMensalPolo/
-├── Helpers/
-│   ├── NotifyPropertyChanged.cs
-│   ├── RelayCommand.cs
-├── Models/
-│   ├── Expectativa.cs
-│   ├── Indicadores.cs
-├── Services/
-│   ├── ApiService.cs
-├── ViewModels/
-│   ├── MainViewModel.cs
-├── Views/
-│   ├── MainWindow.xaml
-│   ├── MainWindow.xaml.cs
-├── App.xaml
-├── App.xaml.cs
-├── ExpectativaMensalPolo.csproj
-└── README.md
-```
 
-### Pastas e Arquivos
+Use the indicator and date filters in the application, select **Buscar**, and optionally export the returned rows as a CSV file.
 
-- **Helpers/**: Contém classes auxiliares para implementar o padrão MVVM.
-  - `NotifyPropertyChanged.cs`: Implementa a interface `INotifyPropertyChanged` para notificar a UI sobre mudanças nas propriedades.
-  - `RelayCommand.cs`: Implementa a interface `ICommand` para comandos no MVVM.
+## Data and project scope
 
-- **Models/**: Contém as classes de modelo que representam os dados.
-  - `Expectativa.cs`: Representa os dados de expectativa do mercado.
-  - `Indicadores.cs`: Representa os indicadores econômicos disponíveis.
+All displayed information comes from public market-expectation endpoints maintained by the Central Bank of Brazil. The application contains no private or corporate data. Availability and response formats remain dependent on the external BCB service.
 
-- **Services/**: Contém serviços para acessar a API do Banco Central.
-  - `ApiService.cs`: Serviço responsável por fazer chamadas assíncronas à API.
+This repository is maintained as a personal portfolio and learning project. It does not represent professional source code produced for Polo Capital or any other employer; professional code is maintained in private Azure Repos.
 
-- **ViewModels/**: Contém a ViewModel principal.
-  - `MainViewModel.cs`: Gerencia a lógica da aplicação e a interação entre os modelos e as views.
+## Author
 
-- **Views/**: Contém as views (interfaces de usuário) da aplicação.
-  - `MainWindow.xaml`: Define a interface de usuário principal.
-  - `MainWindow.xaml.cs`: Codigo do `MainWindow.xaml`.
-
-- **App.xaml**: Define a aplicação WPF.
-- **App.xaml.cs**: Codigo do `App.xaml`.
-
-## Funcionalidades
-
-- **Seleção de Indicadores**: Permite selecionar entre IPCA, IGP-M e Selic.
-- **Seleção de Período**: Permite definir a data de início e fim para a consulta dos dados.
-- **Exibição de Dados**: Mostra os dados consultados em um DataGrid.
-- **Exibição de Gráfico**: Exibe um gráfico linear das médias diárias das expectativas.
-- **Exportação para CSV**: Exporta os dados exibidos para um arquivo CSV.
-
-## Requisitos
-
-- .NET 6 ou mais recente
-- Visual Studio 2019 ou mais recente
-
-## Dependências
-
-- OxyPlot.Wpf: Para exibição de gráficos.
-  - Para instalar, use o comando do NuGet:
-    ```sh
-    Install-Package OxyPlot.Wpf
-    ```
-
-## Autor
-
-- [Lucas Knust](https://github.com/Knust06)
+[Lucas Knust](https://www.linkedin.com/in/lucas-knust/)
