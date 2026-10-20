@@ -127,32 +127,40 @@ namespace ExpectativaMensalPolo.ViewModels
             }
             else
             {
-                var expectativas = await _apiService.ObterExpectativasAsync(IndicadorSelecionado.Nome, DataInicio, DataFim);
-                Expectativas = new ObservableCollection<Expectativa>(expectativas);
-                AtualizarGrafico();
+                try
+                {
+                    var expectativas = await _apiService.ObterExpectativasAsync(IndicadorSelecionado.Nome, DataInicio, DataFim);
+                    Expectativas = new ObservableCollection<Expectativa>(expectativas);
+                    AtualizarGrafico();
+                }
+                catch (Exception ex)
+                {
+                    MessageBox.Show($"Não foi possível consultar a API do Banco Central: {ex.Message}", "Erro");
+                }
             }
         }
 
         private void AtualizarGrafico()
         {
+            // Cada data traz uma linha por mês de referência (ou reunião do Copom) e por base de cálculo.
+            // O gráfico segue uma única referência: a que aparece em mais datas do período, na base 0.
+            static string Referencia(Expectativa e) => e.Reuniao ?? e.DataReferencia;
+            var linhas = Expectativas.Where(e => e.BaseCalculo == 0).ToList();
+            var referencia = linhas
+                .GroupBy(Referencia)
+                .OrderByDescending(g => g.Count())
+                .Select(g => g.Key)
+                .FirstOrDefault();
+
             var series = new LineSeries
             {
-                Title = IndicadorSelecionado.Nome,
+                Title = referencia == null ? IndicadorSelecionado.Nome : $"{IndicadorSelecionado.Nome} · referência {referencia}",
                 MarkerType = MarkerType.Circle
             };
 
-            var mediaDiaria = Expectativas
-                .GroupBy(e => e.Data)
-                .Select(g => new
-                {
-                    Data = g.Key,
-                    Media = g.Average(e => e.Media)
-                })
-                .OrderBy(x => x.Data);
-
-            foreach (var data in mediaDiaria)
+            foreach (var ponto in linhas.Where(e => Referencia(e) == referencia).OrderBy(e => e.Data))
             {
-                series.Points.Add(new DataPoint(DateTimeAxis.ToDouble(data.Data), data.Media));
+                series.Points.Add(new DataPoint(DateTimeAxis.ToDouble(ponto.Data), ponto.Media));
             }
 
             PlotModel.Series.Clear();
@@ -180,7 +188,8 @@ namespace ExpectativaMensalPolo.ViewModels
 
                 foreach (var expectativa in Expectativas)
                 {
-                    csv.AppendLine($"{expectativa.Indicador},{expectativa.Data:yyyy-MM-dd},{expectativa.DataReferencia},{expectativa.Media},{expectativa.Mediana},{expectativa.DesvioPadrao},{expectativa.Minimo},{expectativa.Maximo},{expectativa.NumeroRespondentes},{expectativa.BaseCalculo}");
+                    // Cultura invariante: no Windows pt-BR, 4,5 viraria duas colunas.
+                    csv.AppendLine(FormattableString.Invariant($"{expectativa.Indicador},{expectativa.Data:yyyy-MM-dd},{expectativa.DataReferencia},{expectativa.Media},{expectativa.Mediana},{expectativa.DesvioPadrao},{expectativa.Minimo},{expectativa.Maximo},{expectativa.NumeroRespondentes},{expectativa.BaseCalculo}"));
                 }
 
                 File.WriteAllText(saveFileDialog.FileName, csv.ToString());
