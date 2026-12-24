@@ -28,6 +28,8 @@ namespace ExpectativaMensalPolo.ViewModels
         private Indicador _indicadorSelecionado;
         private ObservableCollection<Expectativa> _expectativas;
         private PlotModel _plotModel;
+        private int _requestVersion;
+        private string _resultIndicator = string.Empty;
         public ObservableCollection<Indicador> Indicadores { get; }
         public ObservableCollection<Expectativa> Expectativas
         {
@@ -46,6 +48,7 @@ namespace ExpectativaMensalPolo.ViewModels
             {
                 if (value <= DateTime.Now)
                 {
+                    if (_dataInicio != value) _requestVersion++;
                     _dataInicio = value;
                     OnPropertyChanged();
                 }
@@ -59,6 +62,7 @@ namespace ExpectativaMensalPolo.ViewModels
             {
                 if (value <= DateTime.Now)
                 {
+                    if (_dataFim != value) _requestVersion++;
                     _dataFim = value;
                     OnPropertyChanged();
                 }
@@ -70,6 +74,7 @@ namespace ExpectativaMensalPolo.ViewModels
             get => _indicadorSelecionado;
             set
             {
+                if (_indicadorSelecionado != value) _requestVersion++;
                 _indicadorSelecionado = value;
                 OnPropertyChanged();
             }
@@ -120,23 +125,33 @@ namespace ExpectativaMensalPolo.ViewModels
 
         private async Task BuscarExpectativas()
         {
+            var version = ++_requestVersion;
             if (IndicadorSelecionado == null || IndicadorSelecionado.Nome == "Selecione o Indicador...")
             {
                 MessageBox.Show("Por favor, selecione um indicador válido.", "Informação");
                 return;
             }
-            else
+            if (DataInicio.Date > DataFim.Date)
             {
-                try
-                {
-                    var expectativas = await _apiService.ObterExpectativasAsync(IndicadorSelecionado.Nome, DataInicio, DataFim);
-                    Expectativas = new ObservableCollection<Expectativa>(expectativas);
-                    AtualizarGrafico();
-                }
-                catch (Exception ex)
-                {
+                MessageBox.Show("A data inicial deve ser anterior ou igual à data final.", "Informação");
+                return;
+            }
+
+            var indicator = IndicadorSelecionado.Nome;
+            var start = DataInicio;
+            var end = DataFim;
+            try
+            {
+                var expectativas = await _apiService.ObterExpectativasAsync(indicator, start, end);
+                if (version != _requestVersion) return;
+                _resultIndicator = indicator;
+                Expectativas = new ObservableCollection<Expectativa>(expectativas);
+                AtualizarGrafico();
+            }
+            catch (Exception ex)
+            {
+                if (version == _requestVersion)
                     MessageBox.Show($"Não foi possível consultar a API do Banco Central: {ex.Message}", "Erro");
-                }
             }
         }
 
@@ -154,7 +169,7 @@ namespace ExpectativaMensalPolo.ViewModels
 
             var series = new LineSeries
             {
-                Title = referencia == null ? IndicadorSelecionado.Nome : $"{IndicadorSelecionado.Nome} · referência {referencia}",
+                Title = referencia == null ? _resultIndicator : $"{_resultIndicator} · referência {referencia}",
                 MarkerType = MarkerType.Circle
             };
 
@@ -175,21 +190,23 @@ namespace ExpectativaMensalPolo.ViewModels
                 return;
             }
 
+            var expectations = Expectativas.ToArray();
+            var indicator = _resultIndicator;
             var saveFileDialog = new SaveFileDialog
             {
                 Filter = "CSV files (*.csv)|*.csv",
-                FileName = "Expectativas.csv"
+                FileName = $"Expectativas-{indicator}.csv"
             };
 
             if (saveFileDialog.ShowDialog() == true)
             {
                 var csv = new StringBuilder();
-                csv.AppendLine("Indicador,Data,DataReferencia,Media,Mediana,DesvioPadrao,Minimo,Maximo,NumeroRespondentes,BaseCalculo");
+                csv.AppendLine("Indicador,Data,DataReferencia,Reuniao,Media,Mediana,DesvioPadrao,Minimo,Maximo,NumeroRespondentes,BaseCalculo");
 
-                foreach (var expectativa in Expectativas)
+                foreach (var expectativa in expectations)
                 {
                     // Cultura invariante: no Windows pt-BR, 4,5 viraria duas colunas.
-                    csv.AppendLine(FormattableString.Invariant($"{expectativa.Indicador},{expectativa.Data:yyyy-MM-dd},{expectativa.DataReferencia},{expectativa.Media},{expectativa.Mediana},{expectativa.DesvioPadrao},{expectativa.Minimo},{expectativa.Maximo},{expectativa.NumeroRespondentes},{expectativa.BaseCalculo}"));
+                    csv.AppendLine(FormattableString.Invariant($"{expectativa.Indicador},{expectativa.Data:yyyy-MM-dd},{expectativa.DataReferencia},{expectativa.Reuniao},{expectativa.Media},{expectativa.Mediana},{expectativa.DesvioPadrao},{expectativa.Minimo},{expectativa.Maximo},{expectativa.NumeroRespondentes},{expectativa.BaseCalculo}"));
                 }
 
                 File.WriteAllText(saveFileDialog.FileName, csv.ToString());
