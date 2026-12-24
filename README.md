@@ -4,13 +4,17 @@ A personal Windows desktop application built with C#/.NET 8 and WPF to query and
 
 > This is a personal project that uses only public BCB data. It is not an official Polo Capital product and contains no internal company code, data, or intellectual property.
 
+## Why I built it
+
+I keep this project as a personal example of working with public BCB data. One design question is central to the dashboard. When a survey includes forecasts for different months, which observations belong on the same line? The [worked example](docs/guide.md#worked-example-grid-chart-and-export) shows how four rows become two plotted points while the export preserves the full result.
+
 ## Features
 
 - Asynchronous queries to the public BCB REST API.
 - IPCA, IGP-M, and Selic indicator selection.
 - Start and end date filters.
 - Detailed results displayed in a WPF `DataGrid`.
-- Daily average charts rendered with OxyPlot.
+- Charts of returned mean values for one reference and calculation base, rendered with OxyPlot.
 - Export of the current query results to CSV.
 
 ## Technical overview
@@ -61,3 +65,7 @@ This repository is maintained as a personal portfolio and learning project. It d
 ## Author
 
 [Lucas Knust](https://www.linkedin.com/in/lucas-knust/)
+
+## Documentation
+
+Read the [Field guide](docs/guide.md) for query interpretation, chart filtering, CSV details and troubleshooting, or open the [Offline HTML](docs/guide.html) in a browser from a local checkout.
